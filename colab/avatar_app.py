@@ -1,4 +1,4 @@
-"""Free open-source avatar video maker (EchoMimicV3 + Kokoro TTS) with a simple web UI.
+"""Free open-source avatar video maker (EchoMimicV3 + IndicF5 voice cloning + Kokoro TTS) with a simple web UI.
 
 Started by colab/Avatar_video_maker.ipynb. It runs inside the EchoMimicV3 checkout (EM_DIR)
 and serves a public Gradio link that works from any browser, including iPad Safari.
@@ -29,7 +29,9 @@ VOICES = {
     "Heart (US female)": "af_heart", "Bella (US female)": "af_bella", "Emma (UK female)": "bf_emma",
 }
 MAX_SECONDS = 60
+VOICE_MODES = ["My voice: Malayalam (clone)", "AI voice: English (Kokoro)"]
 _tts = {}
+_indic = None
 
 
 def stamp():
@@ -51,6 +53,41 @@ def speak(text, voice, speed):
         raise gr.Error("The voice engine returned no audio. Check the script text.")
     path = os.path.join(OUT_DIR, f"voice_{stamp()}.wav")
     sf.write(path, np.concatenate(parts), 24000)
+    return path
+
+
+def free_gpu():
+    import gc, torch
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
+def clone_malayalam(text, sample, sample_text):
+    """Speak `text` in the voice of `sample` with AI4Bharat IndicF5 (MIT, gated on Hugging Face)."""
+    global _indic
+    if not sample:
+        raise gr.Error("Upload a 6-15 second voice sample of yourself speaking Malayalam.")
+    if not (sample_text or "").strip():
+        raise gr.Error("Type exactly what you say in the voice sample. The cloner needs it.")
+    if _indic is None:
+        try:
+            from transformers import AutoModel
+            _indic = AutoModel.from_pretrained("ai4bharat/IndicF5", trust_remote_code=True,
+                                               token=os.environ.get("HF_TOKEN") or None)
+        except Exception as e:
+            raise gr.Error("Could not load IndicF5. Accept its terms at huggingface.co/ai4bharat/IndicF5 "
+                           f"and paste your Hugging Face token in step 1. ({str(e)[:120]})")
+    # Keep the reference short; F5 models work best with 6-15 s prompts.
+    ref = os.path.join(OUT_DIR, f"ref_{stamp()}.wav")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", sample, "-t", "15", "-ac", "1", "-ar", "24000", ref], check=True)
+    audio = _indic(text, ref_audio_path=ref, ref_text=sample_text.strip())
+    audio = np.asarray(audio)
+    if audio.dtype == np.int16:
+        audio = audio.astype(np.float32) / 32768.0
+    path = os.path.join(OUT_DIR, f"voice_{stamp()}.wav")
+    sf.write(path, audio.astype(np.float32), 24000)
+    free_gpu()
     return path
 
 
@@ -76,7 +113,8 @@ def add_name(video, name, subtitle):
     return out
 
 
-def make_video(image, script, own_voice, voice, speed, name, subtitle, quality, progress=gr.Progress(track_tqdm=True)):
+def make_video(image, script, mode, sample, sample_text, own_voice, voice, speed, name, subtitle, quality,
+               progress=gr.Progress(track_tqdm=True)):
     if not image:
         raise gr.Error("Add a photo first: a clear, front-facing face works best.")
     if own_voice:
@@ -86,7 +124,10 @@ def make_video(image, script, own_voice, voice, speed, name, subtitle, quality, 
         if not text:
             raise gr.Error("Type a script, or upload your own voice recording.")
         progress(0.02, desc="Making the voice")
-        audio = speak(text, voice, speed)
+        if mode.startswith("My voice"):
+            audio = clone_malayalam(text, sample, sample_text)
+        else:
+            audio = speak(text, voice, speed)
     seconds = sf.info(audio).duration
     if seconds > MAX_SECONDS:
         raise gr.Error(f"The audio is {seconds:.0f} s. Keep it under {MAX_SECONDS} s on a free GPU, and make longer videos in parts.")
@@ -103,16 +144,21 @@ def make_video(image, script, own_voice, voice, speed, name, subtitle, quality, 
 
 
 with gr.Blocks(title="Avatar video maker") as demo:
-    gr.Markdown("## Avatar video maker\nPhoto + script → talking video. Free and open source (EchoMimicV3 + Kokoro).")
+    gr.Markdown("## Avatar video maker\nPhoto + script → talking video. Free and open source (EchoMimicV3 + IndicF5 voice cloning + Kokoro).")
     with gr.Row():
         with gr.Column():
             image = gr.Image(label="Avatar photo (front-facing face)", type="filepath", sources=["upload"], height=320)
             script = gr.Textbox(label="Script", lines=6,
-                                placeholder="Hi everyone, welcome back to the channel! Today I'll show you…")
+                                placeholder="Type the script in Malayalam for your cloned voice, or in English for the AI voice.")
+            mode = gr.Radio(VOICE_MODES, value=VOICE_MODES[0], label="Voice")
+            with gr.Group():
+                sample = gr.Audio(label="Your voice sample (6-15 s of you speaking Malayalam)",
+                                  type="filepath", sources=["upload"])
+                sample_text = gr.Textbox(label="Exactly what you say in the sample (Malayalam)", lines=2)
             with gr.Row():
-                voice = gr.Dropdown(list(VOICES), value="Michael (US male)", label="AI voice")
-                speed = gr.Slider(0.8, 1.2, value=1.0, step=0.05, label="Voice speed")
-            own_voice = gr.Audio(label="Or upload your own voice recording (replaces the AI voice)",
+                voice = gr.Dropdown(list(VOICES), value="Michael (US male)", label="English AI voice")
+                speed = gr.Slider(0.8, 1.2, value=1.0, step=0.05, label="AI voice speed")
+            own_voice = gr.Audio(label="Or upload a finished recording of the whole script (skips voice generation)",
                                  type="filepath", sources=["upload"])
             with gr.Row():
                 name = gr.Textbox(label="Name on screen", placeholder="Your name")
@@ -122,7 +168,7 @@ with gr.Blocks(title="Avatar video maker") as demo:
         with gr.Column():
             result = gr.Video(label="Your video (tap the download icon to save it to Files)", interactive=False)
             gr.Markdown(f"Keep scripts under {MAX_SECONDS} seconds. On a free GPU, expect each video to take many minutes. Keep this tab open while it works.")
-    go.click(make_video, [image, script, own_voice, voice, speed, name, subtitle, quality], result)
+    go.click(make_video, [image, script, mode, sample, sample_text, own_voice, voice, speed, name, subtitle, quality], result)
 
 if __name__ == "__main__":
     demo.queue(max_size=4).launch(share=True, show_error=True, allowed_paths=[OUT_DIR])

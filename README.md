@@ -21,7 +21,10 @@ Tools for making presenter videos with an AI avatar.
 | Piece | Project | License |
 |-------|---------|---------|
 | Face animation | [EchoMimicV3](https://github.com/antgroup/echomimic_v3) (Ant Group, 1.3B, low-VRAM mode) | Apache 2.0 |
-| Voice | [Kokoro 82M](https://github.com/hexgrad/kokoro) | Apache 2.0 |
+| Your own voice (Malayalam clone) | [IndicF5](https://huggingface.co/ai4bharat/IndicF5) (AI4Bharat). Gated: accept its terms and use a free Hugging Face token | MIT |
+| Backup English AI voice | [Kokoro 82M](https://github.com/hexgrad/kokoro) | Apache 2.0 |
+
+Your face photo and voice sample are uploaded in the app each time. They are never stored in this repo, which is public.
 
 Needs a clear, front-facing human face; faceless cartoons such as Lumo won't animate. If free Colab runs out of RAM, the same notebook runs on Kaggle's free GPUs (see the notes at the end of the notebook).
 
