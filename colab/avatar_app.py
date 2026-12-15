@@ -43,19 +43,21 @@ def clean_script(text):
 
 
 def speak(text, voice, speed):
+    """English AI voice: Kokoro 82M through kokoro-onnx."""
     try:
-        from kokoro import KPipeline
+        from kokoro_onnx import Kokoro
     except ImportError:
         raise gr.Error("The English AI voice didn't install on this Colab. Use your cloned voice or upload a recording.")
+    ko = os.path.join(os.path.dirname(EM_DIR), "kokoro")
+    if "k" not in _tts:
+        try:
+            _tts["k"] = Kokoro(f"{ko}/kokoro-v1.0.onnx", f"{ko}/voices-v1.0.bin")
+        except Exception as e:
+            raise gr.Error(f"Could not load the English AI voice ({str(e)[:120]}).")
     code = VOICES[voice]
-    pipe = _tts.get(code[0]) or _tts.setdefault(code[0], KPipeline(lang_code=code[0]))
-    parts = []
-    for _, _, audio in pipe(text, voice=code, speed=speed):
-        parts.append(audio.numpy() if hasattr(audio, "numpy") else np.asarray(audio))
-    if not parts:
-        raise gr.Error("The voice engine returned no audio. Check the script text.")
+    samples, sr = _tts["k"].create(text, voice=code, speed=speed, lang="en-us" if code[0] == "a" else "en-gb")
     path = os.path.join(OUT_DIR, f"voice_{stamp()}.wav")
-    sf.write(path, np.concatenate(parts), 24000)
+    sf.write(path, samples, sr)
     return path
 
 

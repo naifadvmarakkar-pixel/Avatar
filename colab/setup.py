@@ -31,6 +31,12 @@ except ImportError:
     sh("pip install -q tensorflow")
 # Optional voices: each may not support Colab's Python version yet.
 sh("pip install -q git+https://github.com/ai4bharat/IndicF5.git 'transformers>=4.46.2,<4.50'", optional=True)
-if not sh("pip install -q 'kokoro>=0.9.4'", optional=True):
-    sh("pip install -q --ignore-requires-python 'kokoro>=0.9.4' 'misaki[en]>=0.9.4'", optional=True)
+# English AI voice: Kokoro via kokoro-onnx (works on Python 3.13, unlike the kokoro package).
+KO = os.path.join(os.path.dirname(EM), "kokoro")
+if sh("pip install -q 'kokoro-onnx>=0.4'", optional=True):
+    os.makedirs(KO, exist_ok=True)
+    base = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1"
+    for f in ("kokoro-v1.0.onnx", "voices-v1.0.bin"):
+        if not os.path.exists(f"{KO}/{f}"):
+            sh(f"curl -sSfL -o {KO}/{f} {base}/{f}", optional=True)
 print("Packages ready.", flush=True)
