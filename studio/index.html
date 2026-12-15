@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumo avatar studio</title>
+<meta name="claude:search" content="A studio page with an original 3D cartoon presenter named Lumo, a friendly round robot with a glowing visor face. You type or generate a script with Claude, and Lumo performs it with lip-sync, facial moods and captions, then records it as a downloadable video in landscape or vertical format. Similar to an AI avatar video maker or virtual presenter for YouTube, Shorts and Reels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf3ea,#1c1317);--ink:light-dark(#2a1622,#f6e9ee);--mute:light-dark(#6e5562,#c6aeb9);--card:light-dark(#ffffff,#2a1d23);--line:light-dark(#ecd9cd,#46323c);--acc:#ff5a3c;--acc-ink:#fff;--vio:light-dark(#3b1f5c,#cbb2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{max-width:1240px;margin:0 auto;padding:20px 16px 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+h1{font:600 36px/1.05 Fredoka,Nunito,sans-serif;margin:0;color:var(--ink)}
+header p{margin:0;color:var(--mute)}
+main{max-width:1240px;margin:0 auto;padding:8px 16px 32px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.stage-wrap{position:relative;display:flex;justify-content:center;background:light-dark(#2a1622,#0f0a0c);border-radius:18px;padding:10px}
+#stage{display:block;width:100%;height:auto;border-radius:12px;max-height:78vh;object-fit:contain;touch-action:none}
+.stage-wrap.portrait #stage{width:auto;max-width:100%}
+#recbadge{position:absolute;top:22px;left:22px;background:#e0262b;color:#fff;font-weight:700;border-radius:99px;padding:4px 12px;font-size:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;background:var(--bg);border-radius:12px;padding:4px}
+.tabs button{flex:1;background:transparent;border:0;color:var(--mute);font:600 16px Fredoka,sans-serif;min-height:44px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input,select,textarea{font:16px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+textarea{resize:vertical;line-height:1.45}
+input[type=file]{padding:8px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row>*{flex:1 1 auto;width:auto}
+button.b{font:600 16px Fredoka,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.b:disabled{opacity:.5;cursor:default}
+button.primary{background:var(--vio);color:light-dark(#fff,#1c1317);border-color:transparent}
+button.rec{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+#status{min-height:1.5em;font-size:14px;color:var(--mute);margin:10px 0 0}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 1px #0003}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600;margin-top:12px}
+.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--acc)}
+#log{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;padding:4px 2px}
+.msg{padding:8px 12px;border-radius:14px;max-width:88%;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:var(--vio);color:light-dark(#fff,#1c1317)}
+.msg.ai{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+#out{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+#out video{width:100%;border-radius:10px;background:#000;max-height:360px}
+.notice{background:light-dark(#fff1e0,#3a2420);border-radius:10px;padding:8px 12px;font-size:14px;margin-top:10px}
+footer{max-width:1240px;margin:0 auto;padding:0 16px 32px;color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Lumo studio</h1>
+  <p>Your original 3D presenter. Write a script, preview it, record a video.</p>
+</header>
+<main>
+  <section class="stage-wrap" id="wrap">
+    <canvas id="stage" width="1280" height="720" aria-label="Lumo, a round cream robot with a dark glowing visor face, floating on a coloured backdrop"></canvas>
+    <div id="recbadge" hidden>● REC 0:00</div>
+  </section>
+  <aside class="panel">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-script" aria-selected="true" data-tab="script">Script</button>
+      <button role="tab" id="t-talk" aria-selected="false" data-tab="talk">Talk</button>
+      <button role="tab" id="t-look" aria-selected="false" data-tab="look">Look</button>
+    </div>
+
+    <div id="p-script" role="tabpanel">
+      <label for="topic">Video topic</label>
+      <input id="topic" placeholder="e.g. 3 quick tips for better sleep">
+      <div class="row">
+        <select id="len" aria-label="Length"><option value="30">30 seconds</option><option value="60" selected>60 seconds</option><option value="90">90 seconds</option></select>
+        <select id="tone" aria-label="Tone"><option>friendly</option><option>energetic</option><option>calm</option><option>expert</option><option>funny</option></select>
+        <button class="b" id="write">Write with Claude</button>
+      </div>
+      <label for="script">Script</label>
+      <textarea id="script" rows="8">[happy] Hi everyone, welcome back to the channel!
+Today I want to show you something fun.
+[curious] What if your videos had their own animated host?
+[surprised] That's me, Lumo, and I can read any script you give me.
+[happy] Follow for more, and see you in the next one!</textarea>
+      <p class="hint">Sample script. One sentence per line. Start a line with [happy], [curious], [surprised], [thinking] or [sad] to change Lumo's face.</p>
+      <label for="vo">Your voiceover (optional)</label>
+      <input type="file" id="vo" accept="audio/*">
+      <p class="hint" id="vohint">Record yourself reading the script on your phone and add it here. Lumo lip-syncs to it and your voice goes into the video.</p>
+      <div class="row">
+        <button class="b primary" id="play">Preview</button>
+        <button class="b rec" id="record">Record video</button>
+        <button class="b" id="stop" hidden>Stop</button>
+      </div>
+      <p id="status" role="status"></p>
+      <div id="out" hidden>
+        <video id="vid" controls playsinline></video>
+        <div class="row"><button class="b rec" id="save">Save video</button></div>
+        <p class="hint" id="outhint"></p>
+      </div>
+    </div>
+
+    <div id="p-talk" role="tabpanel" hidden>
+      <div id="log" aria-live="polite"></div>
+      <form id="chat" class="row">
+        <input id="msg" placeholder="Say something to Lumo" autocomplete="off" aria-label="Message">
+        <button class="b" type="button" id="mic" hidden aria-label="Speak">🎙</button>
+        <button class="b primary" type="submit">Send</button>
+      </form>
+      <p class="hint" id="talkhint">Lumo answers with Claude and acts out each reply.</p>
+    </div>
+
+    <div id="p-look" role="tabpanel" hidden>
+      <label for="name">Name on screen</label>
+      <input id="name" placeholder="Your name">
+      <label for="sub">Line under the name</label>
+      <input id="sub" placeholder="e.g. Tech tips every Tuesday">
+      <label for="fmt">Video format</label>
+      <select id="fmt"><option value="land">Landscape 16:9 (YouTube)</option><option value="port">Vertical 9:16 (Shorts, Reels, TikTok)</option></select>
+      <label for="voice">Preview voice</label>
+      <select id="voice"><option value="">Claude voice (default)</option><option>buttery</option><option>airy</option><option>glassy</option><option>rounded</option><option value="off">Off, captions only</option></select>
+      <label>Lumo colour</label>
+      <div class="sw" id="bodysw"></div>
+      <label>Backdrop</label>
+      <div class="sw" id="bgsw"></div>
+      <label class="chk"><input type="checkbox" id="caps" checked> Show captions</label>
+      <label class="chk"><input type="checkbox" id="l3" checked> Show name banner</label>
+    </div>
+  </aside>
+</main>
+<footer>Lumo is an original character made for this studio. Videos save as WebM or MP4 depending on your browser.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('lumo.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('lumo.'+k,JSON.stringify(v))}catch(e){}}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- settings ---------- */
+const BODIES=[['Cream',0xfff1e3,0xff7a59],['Mint',0xd9f7e8,0x2bb39a],['Lilac',0xe9ddff,0x7b4fe0],['Sky',0xdcefff,0x2f7fe0],['Sun',0xffe58a,0xff5a3c]];
+const BGS=[['Coral',['#ff8a5c','#ff4f6d'],'#ffd9c7'],['Ocean',['#2fb4c9','#1d4fa8'],'#bff3ff'],['Studio',['#3a2a33','#140d11'],'#ff8a5c'],['Lime',['#c8f169','#37b26c'],'#f6ffd9'],['Lilac',['#c8a8ff','#6a3fd0'],'#f2e9ff']];
+const S={name:store.get('name',''),sub:store.get('sub',''),fmt:store.get('fmt','land'),voice:store.get('voice',''),body:store.get('body',0),bg:store.get('bg',0),caps:store.get('caps',true),l3:store.get('l3',true)};
+$('name').value=S.name;$('sub').value=S.sub;$('fmt').value=S.fmt;$('voice').value=S.voice;$('caps').checked=S.caps;$('l3').checked=S.l3;
+for(const k of ['name','sub'])$(k).addEventListener('input',e=>{S[k]=e.target.value;store.set(k,S[k])});
+$('voice').addEventListener('change',e=>{S.voice=e.target.value;store.set('voice',S.voice)});
+for(const k of ['caps','l3'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;store.set(k,S[k])});
+
+/* ---------- tabs ---------- */
+for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>{
+  for(const o of document.querySelectorAll('.tabs button')){const on=o===b;o.setAttribute('aria-selected',on);$('p-'+o.dataset.tab).hidden=!on}
+});
+
+/* ---------- 3D scene ---------- */
+const stage=$('stage'),ctx=stage.getContext('2d');
+const gl=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+gl.setPixelRatio(1);gl.outputColorSpace=THREE.SRGBColorSpace;gl.setClearColor(0x000000,0);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(30,16/9,.1,100);
+scene.add(new THREE.HemisphereLight(0xffffff,0x6a3a4a,1.3));
+const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(3,4,6);scene.add(key);
+const rim=new THREE.DirectionalLight(0xffd0e0,1.6);rim.position.set(-4,3,-4);scene.add(rim);
+
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:0},o||{}));
+const bodyMat=M(0xfff1e3),accMat=M(0xff7a59,{roughness:.4}),darkMat=M(0x1f1030,{roughness:.18,metalness:.1});
+const glowCol=new THREE.Color(0x7df9ff);
+const eyeMat=new THREE.MeshStandardMaterial({color:0x7df9ff,emissive:0x5ff0ff,emissiveIntensity:1.6});
+const bulbMat=new THREE.MeshStandardMaterial({color:0xffe066,emissive:0xffc400,emissiveIntensity:1.6});
+const cheekMat=new THREE.MeshBasicMaterial({color:0xff7aa8,transparent:true,opacity:.55});
+
+const root=new THREE.Group();scene.add(root);
+const head=new THREE.Group();head.position.y=.6;root.add(head);
+const sphere=new THREE.SphereGeometry(1,64,48);
+const skull=new THREE.Mesh(sphere,bodyMat);skull.scale.set(1.18,1,1.05);head.add(skull);
+const visor=new THREE.Mesh(sphere,darkMat);visor.scale.set(.95,.68,.5);visor.position.set(0,-.04,.6);head.add(visor);
+
+function mkEye(x){
+  const g=new THREE.Group();g.position.set(x,.08,1.06);
+  const oval=new THREE.Mesh(sphere,eyeMat);oval.scale.set(.13,.18,.05);g.add(oval);
+  const arc=new THREE.Mesh(new THREE.TorusGeometry(.12,.035,12,32,Math.PI),eyeMat);arc.position.y=-.04;arc.visible=false;g.add(arc);
+  const shine=new THREE.Mesh(new THREE.SphereGeometry(.035,16,12),new THREE.MeshBasicMaterial({color:0xffffff}));shine.position.set(.045,.07,.05);g.add(shine);
+  head.add(g);return{g,oval,arc,shine};
+}
+const eyes=[mkEye(-.33),mkEye(.33)];
+const mouth=new THREE.Group();mouth.position.set(0,-.27,1.07);head.add(mouth);
+const mOval=new THREE.Mesh(sphere,eyeMat);mOval.scale.set(.13,.04,.04);mouth.add(mOval);
+const mSmile=new THREE.Mesh(new THREE.TorusGeometry(.13,.028,12,32,Math.PI),eyeMat);mSmile.rotation.z=Math.PI;mSmile.position.y=.07;mouth.add(mSmile);
+for(const x of [-.62,.62]){const c=new THREE.Mesh(new THREE.CircleGeometry(.11,24),cheekMat);c.position.set(x,-.2,.93);c.rotation.y=x*.75;head.add(c)}
+for(const s of [-1,1]){
+  const ear=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.16,40),accMat);ear.rotation.z=Math.PI/2;ear.position.set(s*1.16,0,0);head.add(ear);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.06,32),bulbMat);cap.rotation.z=Math.PI/2;cap.position.set(s*1.26,0,0);head.add(cap);
+}
+const stalk=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.5,12),accMat);stalk.position.y=1.18;head.add(stalk);
+const bulb=new THREE.Mesh(new THREE.SphereGeometry(.13,24,18),bulbMat);bulb.position.y=1.48;head.add(bulb);
+const bulbLight=new THREE.PointLight(0xffc400,1.5,4,1.5);bulbLight.position.y=1.5;head.add(bulbLight);
+
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,.3,24),darkMat);neck.position.y=-.5;root.add(neck);
+const torso=new THREE.Mesh(sphere,bodyMat);torso.scale.set(.72,.62,.6);torso.position.y=-1.08;root.add(torso);
+const badge=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.05,32),eyeMat);badge.rotation.x=Math.PI/2;badge.position.set(0,-.98,.6);root.add(badge);
+const hands=[-1,1].map(s=>{const h=new THREE.Mesh(new THREE.SphereGeometry(.18,32,24),accMat);h.position.set(s*1.02,-1.05,.25);root.add(h);return h});
+
+/* soft floor shadow */
+const sc=document.createElement('canvas');sc.width=sc.height=128;{const c=sc.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(40,10,30,.45)');g.addColorStop(1,'rgba(40,10,30,0)');c.fillStyle=g;c.fillRect(0,0,128,128)}
+const shadow=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.9),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false}));
+shadow.rotation.x=-Math.PI/2;shadow.position.y=-1.95;scene.add(shadow);
+
+function applyBody(i){S.body=i;store.set('body',i);bodyMat.color.setHex(BODIES[i][1]);accMat.color.setHex(BODIES[i][2]);markSw('bodysw',i)}
+function markSw(id,i){[...$(id).children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
+$('bodysw').innerHTML=BODIES.map((b,i)=>`<button aria-label="${b[0]}" style="background:linear-gradient(135deg,#${b[1].toString(16).padStart(6,'0')} 55%,#${b[2].toString(16).padStart(6,'0')} 55%)"></button>`).join('');
+$('bgsw').innerHTML=BGS.map(b=>`<button aria-label="${b[0]}" style="background:linear-gradient(160deg,${b[1][0]},${b[1][1]})"></button>`).join('');
+[...$('bodysw').children].forEach((b,i)=>b.addEventListener('click',()=>applyBody(i)));
+[...$('bgsw').children].forEach((b,i)=>b.addEventListener('click',()=>{S.bg=i;store.set('bg',i);markSw('bgsw',i)}));
+applyBody(S.body);markSw('bgsw',S.bg);
+
+/* ---------- format ---------- */
+function applyFmt(){
+  const port=S.fmt==='port';
+  stage.width=port?720:1280;stage.height=port?1280:720;
+  gl.setSize(stage.width,stage.height,false);
+  cam.aspect=stage.width/stage.height;
+  if(port){cam.fov=34;cam.position.set(0,-.2,12.5)}else{cam.fov=30;cam.position.set(0,.1,8.4)}
+  cam.lookAt(0,port?-.2:0,0);cam.updateProjectionMatrix();
+  $('wrap').classList.toggle('portrait',port);
+}
+$('fmt').addEventListener('change',e=>{S.fmt=e.target.value;store.set('fmt',S.fmt);applyFmt()});
+applyFmt();
+
+/* ---------- gaze ---------- */
+const gaze={x:0,y:0,tx:0,ty:0};
+stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();gaze.tx=((e.clientX-r.left)/r.width-.5)*2;gaze.ty=((e.clientY-r.top)/r.height-.5)*2});
+stage.addEventListener('pointerleave',()=>{gaze.tx=0;gaze.ty=0});
+
+/* ---------- moods ---------- */
+const MOODS=['happy','curious','surprised','thinking','sad','neutral'];
+let mood='happy';
+function parseLines(text){
+  let m='neutral';const out=[];
+  for(let raw of text.split(/\n+/)){
+    raw=raw.trim();if(!raw)continue;
+    const t=raw.match(/^\[(\w+)\]\s*/);
+    if(t&&MOODS.includes(t[1].toLowerCase())){m=t[1].toLowerCase();raw=raw.slice(t[0].length)}
+    raw=raw.replace(/\[\w+\]\s*/g,'').trim();
+    if(raw)out.push({text:raw,mood:m});
+  }
+  return out;
+}
+function splitSentences(text){return text.replace(/\s+/g,' ').match(/[^.!?]+[.!?]*\s*/g)?.map(s=>s.trim()).filter(Boolean)||[]}
+
+/* ---------- performer ---------- */
+const CPS=14;
+const P={on:false,lines:[],i:-1,pos:0,mode:'text',t0:0,lineStart:0,done:null,weights:[]};
+let tts=null,sample=null,dl=null,dict=null;
+let actx=null,analyser=null,recDest=null,voBuf=null,voSrc=null,voName='';
+const ampBuf=new Float32Array(1024);
+
+function vis(ch){
+  ch=(ch||' ').toLowerCase();
+  if('a'.includes(ch))return[1,.9];if(ch==='e')return[.6,1];if('iy'.includes(ch))return[.45,1];
+  if(ch==='o')return[.85,.25];if(ch==='u'||ch==='w')return[.5,0];
+  if('bmp'.includes(ch))return[0,.45];if('fv'.includes(ch))return[.15,.6];
+  if(/[a-z0-9]/.test(ch))return[.28,.6];return[0,.5];
+}
+function setLine(i){P.i=i;P.pos=0;P.lineStart=performance.now();if(P.lines[i])mood=P.lines[i].mood==='neutral'?mood:P.lines[i].mood}
+
+function ensureAudio(){
+  if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();analyser=actx.createAnalyser();analyser.fftSize=1024;analyser.connect(actx.destination);recDest=actx.createMediaStreamDestination()}
+  if(actx.state==='suspended')actx.resume();
+}
+
+async function perform(lines,opts={}){
+  stopPerformance(true);
+  if(!lines.length){status('Add a script first.');return}
+  P.lines=lines;P.on=true;P.t0=performance.now();
+  const total=lines.reduce((a,l)=>a+l.text.length,0);
+  let acc=0;P.weights=lines.map(l=>{const s=acc/total;acc+=l.text.length;return s});
+  const useVo=opts.voiceover&&voBuf;
+  P.mode=useVo?'audio':(tts&&S.voice!=='off'&&!opts.silent?'tts':'text');
+  return new Promise(res=>{
+    P.done=res;setLine(0);
+    if(P.mode==='audio'){
+      ensureAudio();
+      voSrc=actx.createBufferSource();voSrc.buffer=voBuf;voSrc.connect(analyser);voSrc.connect(recDest);
+      P.dur=voBuf.duration;P.audioStart=actx.currentTime+.05;voSrc.start(P.audioStart);
+      voSrc.onended=()=>finish();
+    }else if(P.mode==='tts'){
+      const lv=lines.map((l,i)=>{const o={text:l.text,id:String(i)};if(S.voice)o.voice=S.voice;return o});
+      tts.speak(lv).then(finish,err=>{if(!P.on)return;status(err&&err.code==='rate_limited'?'Voice is busy, showing captions only.':'Voice unavailable, showing captions only.');P.mode='text';setLine(0)});
+    }
+  });
+}
+function finish(){if(!P.on)return;P.on=false;P.i=-1;const d=P.done;P.done=null;d&&d()}
+function stopPerformance(silent){
+  if(P.mode==='tts'&&tts&&P.on)try{tts.stop()}catch(e){}
+  if(voSrc){try{voSrc.onended=null;voSrc.stop()}catch(e){}voSrc=null}
+  if(P.on){P.on=false;P.i=-1;const d=P.done;P.done=null;d&&d()}
+}
+function tickPerformance(now){
+  let open=0,wid=.5;
+  if(!P.on)return[open,wid];
+  if(P.mode==='audio'){
+    const t=actx.currentTime-P.audioStart,f=Math.max(0,t/P.dur);
+    let i=0;while(i+1<P.weights.length&&P.weights[i+1]<=f)i++;
+    if(i!==P.i)setLine(i);
+    const lf=(f-P.weights[i])/((P.weights[i+1]??1)-P.weights[i]);
+    analyser.getFloatTimeDomainData(ampBuf);let s=0;for(let k=0;k<ampBuf.length;k++)s+=ampBuf[k]*ampBuf[k];
+    const rms=Math.sqrt(s/ampBuf.length);open=Math.min(1,Math.max(0,(rms-.015)*9));
+    wid=vis(P.lines[i].text[Math.floor(lf*P.lines[i].text.length)])[1];
+    return[open,wid];
+  }
+  const line=P.lines[P.i];if(!line)return[0,.5];
+  if(P.mode==='text'){
+    const el=(now-P.lineStart)/1000;P.pos=el*CPS;
+    if(P.pos>line.text.length+CPS*.4){if(P.i+1<P.lines.length)setLine(P.i+1);else{finish();return[0,.5]}}
+  }else{ if(!P.posFromTts)P.pos=(now-P.lineStart)/1000*CPS }
+  const ch=line.text[Math.floor(P.pos)];
+  if(P.pos>=line.text.length)return[0,.5];
+  const v=vis(ch);return[v[0]*(.75+.25*Math.sin(now*.03)),v[1]];
+}
+function captionText(){return P.on&&P.lines[P.i]?P.lines[P.i].text:''}
+
+/* ---------- compositor ---------- */
+function drawBackdrop(w,h,t){
+  const b=BGS[S.bg],g=ctx.createLinearGradient(0,0,w*.3,h);g.addColorStop(0,b[1][0]);g.addColorStop(1,b[1][1]);
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  ctx.save();ctx.globalAlpha=.16;ctx.fillStyle=b[2];
+  for(let i=0;i<9;i++){const x=(Math.sin(i*12.9)*.5+.5)*w,y=(Math.cos(i*7.3)*.5+.5)*h*.75,r=(30+((i*37)%70))*(w/1280+.3);ctx.beginPath();ctx.arc(x+Math.sin(t*.0002+i)*14,y+Math.cos(t*.00025+i)*10,r,0,7);ctx.fill()}
+  ctx.restore();
+  const f=ctx.createRadialGradient(w/2,h*.92,0,w/2,h*.92,w*.55);f.addColorStop(0,'rgba(255,255,255,.22)');f.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=f;ctx.fillRect(0,0,w,h);
+}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+function wrap(text,maxW){const words=text.split(' '),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines}
+function drawOverlay(w,h){
+  const port=h>w,u=port?w/720:h/720;
+  if(S.l3&&S.name.trim()){
+    const x=port?40*u:56*u,y=port?110*u:h-190*u;
+    ctx.font=`600 ${44*u}px Fredoka, sans-serif`;const nw=ctx.measureText(S.name).width;
+    ctx.font=`600 ${24*u}px Nunito, sans-serif`;const sw=S.sub?ctx.measureText(S.sub).width:0;
+    const bw=Math.max(nw,sw)+48*u;
+    ctx.fillStyle='rgba(32,14,26,.82)';rr(x,y,bw,S.sub?104*u:72*u,16*u);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font=`600 ${44*u}px Fredoka, sans-serif`;ctx.textBaseline='top';ctx.fillText(S.name,x+24*u,y+12*u);
+    if(S.sub){ctx.fillStyle='#ffd2c2';ctx.font=`600 ${24*u}px Nunito, sans-serif`;ctx.fillText(S.sub,x+24*u,y+64*u)}
+  }
+  const cap=captionText();
+  if(S.caps&&cap){
+    ctx.font=`700 ${(port?40:36)*u}px Nunito, sans-serif`;ctx.textBaseline='middle';ctx.textAlign='center';
+    const ls=wrap(cap,w*(port?.84:.62)),lh=(port?52:46)*u,bh=ls.length*lh+24*u,by=port?h-360*u:h-bh-36*u;
+    const bw=Math.max(...ls.map(l=>ctx.measureText(l).width))+44*u;
+    ctx.fillStyle='rgba(0,0,0,.66)';rr(w/2-bw/2,by,bw,bh,14*u);ctx.fill();
+    ctx.fillStyle='#fff';ls.forEach((l,i)=>ctx.fillText(l,w/2,by+12*u+lh*(i+.5)));
+    ctx.textAlign='start';
+  }
+}
+
+/* ---------- animation loop ---------- */
+let last=performance.now(),blinkAt=last+2000,blink=0,mo=0,mw=.5,tilt=0;
+const L=(a,b,k)=>a+(b-a)*k;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000,amp=reduce?.3:1;
+  const talking=P.on;
+  // gaze: follow pointer when idle, look at camera with small wander when performing
+  const gx=talking?Math.sin(t*.7)*.15:gaze.tx,gy=talking?Math.sin(t*.5)*.08:gaze.ty;
+  gaze.x=L(gaze.x,gx,dt*4);gaze.y=L(gaze.y,gy,dt*4);
+  root.position.y=Math.sin(t*1.6)*.07*amp;
+  shadow.scale.setScalar(1-Math.sin(t*1.6)*.05*amp);
+  const think=mood==='thinking',sad=mood==='sad',cur=mood==='curious';
+  const tTilt=cur?.18:sad?-.06:think?-.1:0;tilt=L(tilt,tTilt,dt*3);
+  head.rotation.y=gaze.x*.4+(talking?Math.sin(t*1.3)*.08*amp:0)+(think?.15:0);
+  head.rotation.x=gaze.y*.22+(talking?Math.sin(t*4.1)*.035*amp:0)+(sad?.15:think?-.12:0);
+  head.rotation.z=tilt+(talking?Math.sin(t*.9)*.04*amp:0);
+  // blink
+  if(now>blinkAt){blink=1;blinkAt=now+2200+Math.random()*3000}
+  blink=Math.max(0,blink-dt*7);const lid=blink>.5?(1-blink)*2:blink*2;
+  const happyEyes=mood==='happy'&&!talking;
+  const eyeS=mood==='surprised'?1.3:sad?.75:1;
+  eyes.forEach((e,i)=>{
+    e.oval.visible=!happyEyes;e.arc.visible=happyEyes;e.shine.visible=!happyEyes&&lid<.5;
+    e.oval.scale.set(.13*eyeS*(cur&&i===1?1.2:1),.18*eyeS*Math.max(.08,1-lid)*(sad?.8:1),.05);
+    e.g.position.x=(i?.33:-.33)+gaze.x*.05+(think?.06:0);e.g.position.y=.08+(-gaze.y)*.04+(think?.06:0)+(sad?-.03:0);
+    e.g.rotation.z=sad?(i?-.3:.3):0;
+  });
+  // mouth
+  const [to,tw]=tickPerformance(now);
+  mo=L(mo,to,Math.min(1,dt*22));mw=L(mw,tw,Math.min(1,dt*14));
+  const smile=mo<.08&&(mood==='happy'||mood==='curious');
+  mSmile.visible=smile;mOval.visible=!smile;
+  const sOpen=mood==='surprised'&&!talking?.6:mo;
+  mOval.scale.set(.09+mw*.07,.025+sOpen*.13,.04);
+  // glow & hands
+  const k=think?.5+.5*Math.sin(t*8):.5+.5*Math.sin(t*2);
+  bulbMat.emissiveIntensity=1+k*1.4;bulbLight.intensity=.8+k*1.4;
+  badge.material.emissiveIntensity=talking?1.2+mo*2:1.2;
+  eyeMat.emissiveIntensity=1.4+(talking?mo*.8:0);
+  hands.forEach((h,i)=>{const s=i?1:-1;h.position.y=-1.05+Math.sin(t*1.6+i)*.06*amp+(talking?Math.max(0,Math.sin(t*2.3+i*2))*.25*amp:0)+(sad?-.1:0);h.position.x=s*(1.02+(talking?Math.sin(t*1.7+i)*.06:0))});
+  gl.render(scene,cam);
+  const w=stage.width,h=stage.height;
+  drawBackdrop(w,h,now);ctx.drawImage(gl.domElement,0,0,w,h);drawOverlay(w,h);
+  if(rec)$('recbadge').textContent='● REC '+fmtT((now-recT0)/1000);
+  requestAnimationFrame(frame);
+}
+function fmtT(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+requestAnimationFrame(frame);
+
+/* ---------- UI: status, preview, record ---------- */
+function status(s){$('status').textContent=s}
+function busy(on){$('play').disabled=on;$('record').disabled=on;$('write').disabled=on;$('stop').hidden=!on}
+$('play').addEventListener('click',async()=>{
+  ensureAudio();busy(true);status(voBuf?'Playing with your voiceover.':(tts&&S.voice!=='off'?'Preview with Claude voice.':'Preview with captions.'));
+  await perform(parseLines($('script').value),{voiceover:true});busy(false);status('Preview finished.');
+});
+$('stop').addEventListener('click',()=>{stopPerformance();if(rec&&rec.state==='recording')rec.stop()});
+
+let rec=null,recT0=0,lastBlob=null,lastExt='webm';
+function pickMime(){for(const m of ['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return''}
+$('record').addEventListener('click',async()=>{
+  if(!window.MediaRecorder||!stage.captureStream){status('This browser cannot record video. Try Chrome, Edge or Safari on a computer.');return}
+  const lines=parseLines($('script').value);if(!lines.length){status('Add a script first.');return}
+  ensureAudio();busy(true);$('out').hidden=true;
+  const stream=stage.captureStream(30);
+  if(voBuf)for(const tr of recDest.stream.getAudioTracks())stream.addTrack(tr);
+  const mime=pickMime();lastExt=mime.includes('mp4')?'mp4':'webm';
+  const chunks=[];rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6e6}:{});
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  const stopped=new Promise(r=>rec.onstop=r);
+  rec.start(250);recT0=performance.now();$('recbadge').hidden=false;
+  status(voBuf?'Recording with your voiceover.':'Recording. Without a voiceover the video is silent with captions.');
+  await new Promise(r=>setTimeout(r,700));
+  if(rec.state==='recording'){await perform(lines,{voiceover:true});await new Promise(r=>setTimeout(r,900))}
+  if(rec.state==='recording')rec.stop();
+  await stopped;$('recbadge').hidden=true;
+  lastBlob=new Blob(chunks,{type:mime||'video/webm'});rec=null;busy(false);
+  $('vid').src=URL.createObjectURL(lastBlob);$('out').hidden=false;
+  $('outhint').textContent=`${(lastBlob.size/1048576).toFixed(1)} MB ${lastExt.toUpperCase()}${voBuf?' with your voiceover':', silent with captions'}.`+(lastExt==='webm'?' YouTube accepts WebM directly. For Instagram or TikTok, convert it to MP4 first.':'');
+  status('Recording ready.');
+});
+$('save').addEventListener('click',async()=>{
+  if(!lastBlob)return;
+  if(!dl){status('Saving files is not available here. Right-click the video and choose Save video as.');return}
+  const base=(S.name.trim()||'lumo').replace(/[^\w-]+/g,'-').toLowerCase();
+  try{await dl.save({filename:`${base}-video-${new Date().getFullYear()}${String(new Date().getMonth()+1).padStart(2,'0')}${String(new Date().getDate()).padStart(2,'0')}.${lastExt}`,data:lastBlob});status('Video saved.')}
+  catch(e){status('Save was cancelled.')}
+});
+
+/* voiceover upload */
+$('vo').addEventListener('change',async e=>{
+  const f=e.target.files[0];voBuf=null;if(!f){$('vohint').textContent='No voiceover. Preview uses the Claude voice, videos are silent with captions.';return}
+  try{ensureAudio();voBuf=await actx.decodeAudioData(await f.arrayBuffer());$('vohint').textContent=`Using "${f.name}" (${fmtT(voBuf.duration)}). Captions are timed across it in script order.`}
+  catch(err){$('vohint').textContent='Could not read that audio file. Try MP3, WAV or M4A.'}
+});
+
+/* ---------- Claude ---------- */
+const PERSONA=`You are Lumo, an original friendly 3D cartoon presenter: a small round robot with a glowing visor face and an antenna. You are warm, curious and upbeat. Your words are spoken aloud by an animated avatar, so reply in one to three short spoken sentences, with no markdown, lists, emoji or stage directions. Start your reply with exactly one mood tag from [happy] [curious] [surprised] [thinking] [sad] that fits what you say.`;
+$('write').addEventListener('click',async()=>{
+  if(!sample){status('Claude is not available in this view.');return}
+  const topic=$('topic').value.trim();if(!topic){status('Type a topic first.');$('topic').focus();return}
+  const sec=+$('len').value,words=Math.round(sec*2.4);
+  const prompt=`Write a spoken script for a short ${S.fmt==='port'?'vertical (Shorts/Reels)':'YouTube'} video presented by an animated host${S.name.trim()?` on the channel of ${S.name.trim()}`:''}.
+Topic: ${topic}
+Tone: ${$('tone').value}
+Length: about ${sec} seconds, roughly ${words} words.
+Rules: open with a strong hook, give concrete useful points, end with a short call to follow for more. Output only the script: one sentence per line, no title, no headings, no numbering, no markdown, no emoji, no stage directions. Put a mood tag at the start of a line only where the mood changes, chosen from [happy] [curious] [surprised] [thinking] [sad]. The first line starts with a mood tag.`;
+  busy(true);status('Claude is writing your script…');$('script').value='';mood='thinking';
+  try{const r=await sample(prompt,{cache:false,onText:({text})=>{$('script').value=text}});$('script').value=r.text.trim();status('Script ready. Press Preview to hear it.');mood='happy'}
+  catch(e){status(e&&e.code==='rate_limited'?'Claude is busy. Try again in a minute.':e&&e.code==='not_granted'?'Claude access was turned off for this page.':'Could not write the script. Try again.');mood='neutral'}
+  busy(false);
+});
+
+const hist=[];
+function bubble(cls,text){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;$('log').appendChild(d);$('log').scrollTop=1e9;return d}
+$('chat').addEventListener('submit',async e=>{
+  e.preventDefault();const q=$('msg').value.trim();if(!q)return;
+  if(!sample){bubble('ai','Chat needs Claude, which is not available in this view.');return}
+  $('msg').value='';bubble('me',q);hist.push({role:'user',content:q});
+  const b=bubble('ai','…');mood='thinking';
+  const msgs=hist.slice(-16).map((m,i)=>i===0&&m.role==='user'?{role:'user',content:PERSONA+'\n\nUser: '+m.content}:m);
+  if(msgs[0].role!=='user')msgs.shift();
+  try{
+    const r=await sample(msgs,{cache:false,onText:({text})=>{b.textContent=text.replace(/^\s*\[\w+\]\s*/,'')||'…'}});
+    const full=r.text.trim();hist.push({role:'assistant',content:full});
+    const tag=(full.match(/^\[(\w+)\]/)||[])[1];const body=full.replace(/^\s*\[\w+\]\s*/,'');b.textContent=body;
+    const m=MOODS.includes((tag||'').toLowerCase())?tag.toLowerCase():'happy';
+    await perform(splitSentences(body).map(s=>({text:s,mood:m})),{});
+  }catch(err){hist.pop();b.textContent=err&&err.code==='rate_limited'?'I need a short break. Try again in a minute.':'Something went wrong. Try again.';mood='sad'}
+});
+$('mic').addEventListener('click',()=>{
+  if(!dict)return;
+  if($('mic').dataset.on==='1'){dict.stop().catch(()=>{});return}
+  dict.start().catch(()=>{$('mic').hidden=true});
+});
+
+/* ---------- capabilities ---------- */
+(async()=>{
+  const c=window.claude;if(!c||!c.use){$('write').disabled=true;$('talkhint').textContent='Open this page on claude.ai to chat with Lumo and write scripts with Claude.';return}
+  c.use('sample').then(s=>{sample=s;if(!s){$('write').disabled=true;$('talkhint').textContent='Chat needs Claude, which is not available in this view.'}});
+  c.use('downloads').then(d=>{dl=d});
+  c.use('tts').then(t=>{tts=t;if(!t){$('voice').disabled=true;return}
+    t.onLine(({id})=>{if(P.on&&P.mode==='tts'&&id!=null){setLine(+id);P.posFromTts=false}});
+    t.onPosition(({ms})=>{if(P.on&&P.mode==='tts'){P.posFromTts=true;P.pos=ms/1000*CPS}});
+  });
+  c.use('dictation').then(d=>{dict=d;if(!d)return;$('mic').hidden=false;
+    d.onPartial(({text})=>{$('msg').placeholder=text||'Listening…'});
+    d.onFinal(({text})=>{$('msg').value=($('msg').value+' '+text).trim()});
+    d.onState(({state})=>{$('mic').dataset.on=state==='listening'?'1':'0';$('mic').style.background=state==='listening'?'var(--acc)':'';if(state!=='listening')$('msg').placeholder='Say something to Lumo'});
+  });
+})();
+}
+</script>
+</body>
+</html>

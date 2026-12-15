@@ -1,0 +1,34 @@
+# Avatar
+
+Tools for making presenter videos with an AI avatar.
+
+| Part | What it does |
+|------|--------------|
+| `studio/` | **Lumo studio**, an original 3D presenter (Three.js). Claude writes a script, Lumo performs it with lip-sync and captions, and the page records a 16:9 or 9:16 video. Live version: https://claude.ai/artifact/WJJ4hccw2VW9r86JhooGiH |
+| `heygen/` | **HeyGen video generation** through the HeyGen v3 API: script file in, finished 1080p MP4 out, using a HeyGen avatar (a stock one or your own digital twin) and voice. |
+| `scripts/` | Video scripts. Lumo's `[mood]` tags are stripped automatically for HeyGen. |
+
+## HeyGen setup
+
+1. Get an API key at https://app.heygen.com/settings/api. API usage is billed separately from the HeyGen web plan; see https://www.heygen.com/api-pricing.
+2. `cp .env.example .env` and paste the key into `HEYGEN_API_KEY`. `.env` is git-ignored, so never commit the key.
+3. Find your avatar and voice:
+   ```bash
+   npm run avatars   # use a look's "id" as HEYGEN_AVATAR_ID
+   npm run voices    # use a voice id as HEYGEN_VOICE_ID
+   ```
+4. Make a video (Node 20.6 or newer, no installs needed):
+   ```bash
+   npm run video -- scripts/sample.txt                        # 16:9 for YouTube
+   npm run video -- scripts/sample.txt --aspect 9:16 --captions   # Shorts / Reels
+   ```
+   The script polls until rendering finishes and saves the MP4 to `out/`.
+
+### Official HeyGen tools from GitHub
+
+- [heygen-com/heygen-cli](https://github.com/heygen-com/heygen-cli): the official command-line tool (`heygen video-agent create --prompt "..." --wait`). It covers everything in the API, including voice cloning and translation.
+- [heygen-com/skills](https://github.com/heygen-com/skills): HeyGen's agent skills for Claude Code, for creating your avatar and videos from a conversation.
+
+## Studio
+
+Open `studio/index.html` through a local server (`npm run studio`), or use the live link above. Talking to Claude, the Claude voice and saving files only work in the claude.ai version. Locally, the 3D presenter, captions, voiceover upload and recording all work.

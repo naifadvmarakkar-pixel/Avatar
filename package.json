@@ -1,0 +1,14 @@
+{
+  "name": "avatar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lumo 3D presenter studio plus HeyGen video generation",
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "video": "node --env-file-if-exists=.env heygen/make-video.mjs",
+    "avatars": "node --env-file-if-exists=.env heygen/make-video.mjs --list-avatars",
+    "voices": "node --env-file-if-exists=.env heygen/make-video.mjs --list-voices",
+    "studio": "npx --yes serve studio"
+  }
+}
