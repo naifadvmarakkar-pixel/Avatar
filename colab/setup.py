@@ -40,6 +40,15 @@ if sh("pip install -q 'kokoro-onnx>=0.4'", optional=True):
     for f in ("kokoro-v1.0.onnx", "voices-v1.0.bin"):
         if not os.path.exists(f"{KO}/{f}"):
             sh(f"curl -sSfL -o {KO}/{f} {base}/{f}", optional=True)
-# Repair anything an earlier run downgraded.
-sh("pip install -q 'numpy>=2' 'opencv-python<5' 'opencv-python-headless<5' 'transformers>=4.46.2,<4.50'")
+# Nothing here uses TensorFlow or JAX, and on Python 3.13 they break the imports below when
+# numpy versions get mixed up. Remove them, then reinstall numpy and ml_dtypes cleanly.
+sh("pip uninstall -q -y tensorflow tf-keras keras jax jaxlib flax optax orbax-checkpoint chex retina-face", optional=True)
+sh("pip install -q --force-reinstall --no-deps 'numpy>=2' ml_dtypes")
+sh("pip install -q 'opencv-python<5' 'opencv-python-headless<5' 'transformers>=4.46.2,<4.50'")
+
+# Self-check: the exact import that failed before.
+CHECK = ("import os; os.environ.update(USE_TF='0', USE_JAX='0', USE_FLAX='0', TRANSFORMERS_NO_TF='1'); "
+         "import numpy, cv2; from transformers import Wav2Vec2Model, AutoModel; "
+         "from diffusers import FlowMatchEulerDiscreteScheduler; print('numpy', numpy.__version__)")
+sh(f'{sys.executable} -c "{CHECK}"')
 print("Packages ready.", flush=True)

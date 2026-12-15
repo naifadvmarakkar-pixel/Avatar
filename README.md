@@ -14,7 +14,7 @@ Tools for making presenter videos with an AI avatar.
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/naifadvmarakkar-pixel/Avatar/blob/main/colab/Avatar_video_maker.ipynb)
 
 1. Tap **Open in Colab** and sign in with a Google account.
-2. **Runtime → Change runtime type → T4 GPU**, then **Runtime → Run all**.
+2. **Runtime → Change runtime type → T4 GPU**, then tap ▶ on the single cell.
 3. Tap the `gradio.live` link that appears, upload a photo, type a script (or upload your own voice), and tap **Make video**.
 4. Tap the download icon on the video to save the MP4.
 
