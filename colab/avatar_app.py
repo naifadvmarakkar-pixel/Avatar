@@ -80,7 +80,7 @@ def clone_malayalam(text, sample, sample_text):
                                                token=os.environ.get("HF_TOKEN") or None)
         except Exception as e:
             raise gr.Error("Could not load IndicF5. Accept its terms at huggingface.co/ai4bharat/IndicF5 "
-                           f"and paste your Hugging Face token in step 1. ({str(e)[:120]})")
+                           f"and add your token as the HF_TOKEN Colab secret. ({str(e)[:120]})")
     # Keep the reference short; F5 models work best with 6-15 s prompts.
     ref = os.path.join(OUT_DIR, f"ref_{stamp()}.wav")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", sample, "-t", "15", "-ac", "1", "-ar", "24000", ref], check=True)
