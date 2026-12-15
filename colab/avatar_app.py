@@ -17,7 +17,6 @@ import app_mm  # noqa: E402  loads the low-VRAM EchoMimicV3 pipeline
 import numpy as np  # noqa: E402
 import soundfile as sf  # noqa: E402
 import gradio as gr  # noqa: E402
-from kokoro import KPipeline  # noqa: E402
 
 os.makedirs(OUT_DIR, exist_ok=True)
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -44,6 +43,10 @@ def clean_script(text):
 
 
 def speak(text, voice, speed):
+    try:
+        from kokoro import KPipeline
+    except ImportError:
+        raise gr.Error("The English AI voice didn't install on this Colab. Use your cloned voice or upload a recording.")
     code = VOICES[voice]
     pipe = _tts.get(code[0]) or _tts.setdefault(code[0], KPipeline(lang_code=code[0]))
     parts = []
