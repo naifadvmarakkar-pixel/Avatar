@@ -17,7 +17,7 @@ def sh(cmd, optional=False):
     return True
 
 
-print("Python", sys.version.split()[0], flush=True)
+print("Installing packages (about 5-10 minutes)… Python", sys.version.split()[0], flush=True)
 if not os.path.isdir(EM):
     sh(f"git clone --depth 1 https://github.com/antgroup/echomimic_v3 {EM}")
 sh("apt-get -qq update && apt-get -qq install -y espeak-ng ffmpeg fonts-dejavu-core > /dev/null")
