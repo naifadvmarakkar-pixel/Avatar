@@ -3,10 +3,59 @@
 Started by colab/Avatar_video_maker.ipynb. It runs inside the EchoMimicV3 checkout (EM_DIR)
 and serves a public Gradio link that works from any browser, including iPad Safari.
 """
-import os, re, sys, subprocess, datetime
+import os, re, sys, subprocess, datetime, types
 
 EM_DIR = os.environ["EM_DIR"]
 OUT_DIR = os.environ.get("OUT_DIR", os.path.join(EM_DIR, "outputs"))
+
+# Keep TensorFlow out entirely: Colab's TF build breaks on Python 3.13, and nothing here needs it.
+os.environ.setdefault("USE_TF", "0")
+os.environ.setdefault("TRANSFORMERS_NO_TF", "1")
+
+
+def _install_face_finder():
+    """EchoMimicV3 finds the face with retina-face, which needs TensorFlow.
+    Swap in an OpenCV face finder with the same output format."""
+    import cv2
+    import numpy as np
+
+    if hasattr(cv2, "CascadeClassifier"):  # OpenCV 4
+        cascade = cv2.CascadeClassifier(os.path.join(cv2.data.haarcascades, "haarcascade_frontalface_default.xml"))
+
+        def find(img):
+            gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+            return [tuple(f) for f in cascade.detectMultiScale(
+                gray, scaleFactor=1.1, minNeighbors=5, minSize=(max(40, gray.shape[0] // 12),) * 2)]
+    else:  # OpenCV 5 dropped Haar cascades; use the YuNet detector instead
+        import urllib.request
+        model = os.path.join(OUT_DIR, "face_detection_yunet_2023mar.onnx")
+        if not os.path.exists(model):
+            os.makedirs(OUT_DIR, exist_ok=True)
+            urllib.request.urlretrieve("https://github.com/opencv/opencv_zoo/raw/main/models/"
+                                       "face_detection_yunet/face_detection_yunet_2023mar.onnx", model)
+
+        def find(img):
+            h, w = img.shape[:2]
+            det = cv2.FaceDetectorYN.create(model, "", (w, h), 0.7)
+            _, faces = det.detect(img)
+            return [] if faces is None else [tuple(int(v) for v in f[:4]) for f in faces]
+
+    class RetinaFace:
+        @staticmethod
+        def detect_faces(img):
+            faces = find(np.ascontiguousarray(img))
+            if not faces:
+                return {}
+            x, y, w, h = max(faces, key=lambda f: f[2] * f[3])
+            return {"face_1": {"facial_area": [int(x), int(y), int(x + w), int(y + h)], "score": 1.0}}
+
+    mod = types.ModuleType("retinaface")
+    mod.RetinaFace = RetinaFace
+    sys.modules["retinaface"] = mod
+
+
+_install_face_finder()
+
 os.chdir(EM_DIR)
 sys.path.insert(0, EM_DIR)
 sys.argv = ["app_mm.py"]  # app_mm parses CLI args on import
@@ -138,6 +187,8 @@ def make_video(image, script, mode, sample, sample_text, own_voice, voice, speed
         raise gr.Error(f"The audio is {seconds:.0f} s. Keep it under {MAX_SECONDS} s on a free GPU, and make longer videos in parts.")
     app_mm.config.sample_size = [512, 512] if quality.startswith("Fast") else [768, 768]
     progress(0.05, desc="Animating the avatar (several minutes)")
+    if not app_mm.get_mask_coord(image):
+        raise gr.Error("No face found in this photo. Use a clear, front-facing photo of a face.")
     try:
         video, _ = app_mm.generate(image, audio, "A person is talking to the camera.", NEG, 81, 4.5, 2.5, 43)
     except Exception as e:  # face detection or out-of-memory

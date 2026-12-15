@@ -22,13 +22,9 @@ if not os.path.isdir(EM):
     sh(f"git clone --depth 1 https://github.com/antgroup/echomimic_v3 {EM}")
 sh("apt-get -qq update && apt-get -qq install -y espeak-ng ffmpeg fonts-dejavu-core > /dev/null")
 # Core (face animation). Use Colab's own torch, numpy and TensorFlow; skip the repo's old pins.
-sh(f"grep -viE '^(torch|tensorflow|retina-face|gradio|numpy|transformers)' {EM}/requirements.txt > /tmp/req.txt")
-sh("pip install -q -r /tmp/req.txt 'retina-face==0.0.17' tf-keras 'gradio>=4.44,<6' "
-   "'transformers>=4.46.2,<4.50' soundfile huggingface_hub")
-try:
-    import tensorflow  # noqa: F401  retina-face (face finder) needs it
-except ImportError:
-    sh("pip install -q tensorflow")
+sh(f"grep -viE '^(torch|tensorflow|retina-face|gradio|numpy|transformers|opencv-python)' {EM}/requirements.txt > /tmp/req.txt")
+sh("pip install -q -r /tmp/req.txt 'opencv-python<5' 'gradio>=4.44,<6' 'transformers>=4.46.2,<4.50' soundfile huggingface_hub")
+# No TensorFlow needed: the app uses an OpenCV face finder instead of retina-face.
 # Optional voices: each may not support Colab's Python version yet.
 sh("pip install -q git+https://github.com/ai4bharat/IndicF5.git 'transformers>=4.46.2,<4.50'", optional=True)
 # English AI voice: Kokoro via kokoro-onnx (works on Python 3.13, unlike the kokoro package).
