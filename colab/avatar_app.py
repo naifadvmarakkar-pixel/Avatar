@@ -8,9 +8,35 @@ import os, re, sys, subprocess, datetime, types
 EM_DIR = os.environ["EM_DIR"]
 OUT_DIR = os.environ.get("OUT_DIR", os.path.join(EM_DIR, "outputs"))
 
-# Keep TensorFlow out entirely: Colab's TF build breaks on Python 3.13, and nothing here needs it.
-os.environ.setdefault("USE_TF", "0")
-os.environ.setdefault("TRANSFORMERS_NO_TF", "1")
+# Keep TensorFlow and JAX out entirely: nothing here needs them, and on Colab's Python 3.13
+# they break if anything has downgraded numpy.
+for _k in ("USE_TF", "TRANSFORMERS_NO_TF", "USE_JAX", "USE_FLAX"):
+    os.environ.setdefault(_k, "0" if _k.startswith("USE_") else "1")
+
+
+def _self_repair():
+    """Undo known-bad installs (IndicF5 pins numpy<=1.26.4, which breaks numpy-2 builds of
+    ml_dtypes/jax on Python 3.13), then restart this script once."""
+    import importlib.metadata as md
+    fixes = []
+    try:
+        if int(md.version("numpy").split(".")[0]) < 2:
+            fixes.append("numpy>=2")
+    except md.PackageNotFoundError:
+        fixes.append("numpy>=2")
+    if sys.version_info >= (3, 13):
+        try:
+            md.version("audioop-lts")  # pydub needs it on 3.13
+        except md.PackageNotFoundError:
+            fixes.append("audioop-lts")
+    if fixes and not os.environ.get("AVATAR_REPAIRED"):
+        print("Repairing packages:", ", ".join(fixes), flush=True)
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", *fixes], check=False)
+        os.environ["AVATAR_REPAIRED"] = "1"
+        os.execv(sys.executable, [sys.executable, *sys.argv])
+
+
+_self_repair()
 
 
 def _install_face_finder():
