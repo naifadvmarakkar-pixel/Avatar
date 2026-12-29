@@ -9,6 +9,12 @@ Tools for making presenter videos with an AI avatar.
 | `heygen/` | Optional paid alternative: **HeyGen video generation** through the HeyGen v3 API: script file in, finished 1080p MP4 out, using a HeyGen avatar (a stock one or your own digital twin) and voice. |
 | `scripts/` | Video scripts. Lumo's `[mood]` tags are stripped automatically for HeyGen. |
 
+## Lip-sync video maker (best quality, free)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/naifadvmarakkar-pixel/Avatar/blob/main/colab/Lip_sync_video_maker.ipynb)
+
+Film yourself once talking to the camera, then turn any voice recording (your own, or your cloned voice from ElevenLabs) into a video of you saying it. Only the mouth is redrawn with [LatentSync 1.5](https://github.com/bytedance/LatentSync) (ByteDance, OpenRAIL++ license), so the face, body and background stay real. Runs on Colab's free T4 GPU, in 1080p or 4K for short clips.
+
 ## Free video maker (iPad friendly)
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/naifadvmarakkar-pixel/Avatar/blob/main/colab/Avatar_video_maker.ipynb)
